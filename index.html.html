@@ -1,0 +1,1001 @@
+<!DOCTYPE html>
+<html lang="sk">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>BAC kalkulačka | Alkohol v krvi</title>
+  <style>
+    :root{
+      --ink:#f7fbff;
+      --muted:#91a3b8;
+      --soft:#d8e4f1;
+      --bg:#07090d;
+      --panel:#111923;
+      --panel-2:#162230;
+      --line:rgba(255,255,255,.13);
+      --line-2:rgba(255,255,255,.22);
+      --aqua:#31d6c7;
+      --lime:#b9f56b;
+      --gold:#ffca64;
+      --rose:#ff587c;
+      --violet:#9a7cff;
+      --shadow:0 28px 80px rgba(0,0,0,.46);
+      --radius:8px;
+    }
+
+    *{box-sizing:border-box}
+    html{scroll-behavior:smooth}
+    body{
+      min-height:100vh;
+      margin:0;
+      font-family:Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+      color:var(--ink);
+      background:
+        linear-gradient(120deg, rgba(49,214,199,.14), transparent 34%),
+        linear-gradient(300deg, rgba(255,202,100,.10), transparent 28%),
+        #07090d;
+      overflow-x:hidden;
+    }
+
+    body::before{
+      content:"";
+      position:fixed;
+      inset:0;
+      pointer-events:none;
+      opacity:.42;
+      background:
+        linear-gradient(90deg, rgba(255,255,255,.045) 1px, transparent 1px),
+        linear-gradient(rgba(255,255,255,.045) 1px, transparent 1px);
+      background-size:58px 58px;
+      mask-image:linear-gradient(to bottom, #000 0%, transparent 72%);
+    }
+
+    button,input,select{font:inherit}
+    button{cursor:pointer}
+    h1,h2,h3,p{margin-top:0}
+
+    .shell{
+      width:min(1220px, calc(100% - 32px));
+      margin:0 auto;
+      padding:24px 0 40px;
+      position:relative;
+    }
+
+    .topbar{
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:16px;
+      margin-bottom:18px;
+    }
+
+    .brand{
+      display:flex;
+      align-items:center;
+      gap:12px;
+      min-width:0;
+    }
+
+    .logo{
+      width:44px;
+      height:44px;
+      display:grid;
+      place-items:center;
+      flex:0 0 auto;
+      border:1px solid rgba(49,214,199,.38);
+      border-radius:var(--radius);
+      background:linear-gradient(145deg, rgba(49,214,199,.95), rgba(185,245,107,.92));
+      box-shadow:0 0 40px rgba(49,214,199,.24);
+      color:#061012;
+      font-size:1.35rem;
+      font-weight:950;
+    }
+
+    .brand strong{display:block;letter-spacing:.01em}
+    .eyebrow{
+      margin:0 0 2px;
+      color:var(--muted);
+      font-size:.78rem;
+      letter-spacing:.15em;
+      text-transform:uppercase;
+      font-weight:800;
+    }
+
+    .pill{
+      display:inline-flex;
+      align-items:center;
+      gap:8px;
+      min-height:40px;
+      border:1px solid var(--line);
+      border-radius:999px;
+      padding:9px 13px;
+      color:var(--soft);
+      background:rgba(255,255,255,.055);
+      font-size:.9rem;
+      white-space:nowrap;
+    }
+
+    .warning-pill{
+      border-color:rgba(255,88,124,.62);
+      color:#ffe0e6;
+      background:linear-gradient(135deg, rgba(255,88,124,.24), rgba(255,88,124,.10));
+      box-shadow:0 0 28px rgba(255,88,124,.22);
+      font-weight:900;
+    }
+
+    .hero{
+      display:grid;
+      grid-template-columns:minmax(0,.95fr) minmax(340px,1.05fr);
+      gap:14px;
+      align-items:stretch;
+      margin-bottom:14px;
+    }
+
+    .panel{
+      border:1px solid var(--line);
+      border-radius:var(--radius);
+      background:linear-gradient(180deg, rgba(255,255,255,.075), rgba(255,255,255,.035));
+      box-shadow:var(--shadow);
+      backdrop-filter:blur(24px);
+    }
+
+    .hero-copy{
+      min-height:238px;
+      padding:24px;
+      display:grid;
+      align-content:center;
+      position:relative;
+      overflow:hidden;
+    }
+
+    .hero-copy::after{
+      content:"";
+      position:absolute;
+      inset:auto 24px 24px auto;
+      width:180px;
+      height:180px;
+      border:1px solid rgba(49,214,199,.18);
+      background:
+        radial-gradient(circle, rgba(49,214,199,.18), transparent 58%),
+        conic-gradient(from 220deg, var(--aqua), var(--lime), var(--gold), var(--rose), var(--aqua));
+      border-radius:50%;
+      opacity:.32;
+      filter:blur(.2px);
+    }
+
+    h1{
+      margin:0;
+      max-width:720px;
+      font-size:clamp(2.2rem, 1.25rem + 4vw, 5.25rem);
+      line-height:.9;
+      letter-spacing:0;
+    }
+
+    .hero-text{
+      max-width:650px;
+      margin:20px 0 0;
+      color:var(--soft);
+      font-size:1.02rem;
+      line-height:1.65;
+    }
+
+    .status-card{
+      padding:22px;
+      display:grid;
+      grid-template-rows:auto 1fr auto;
+      gap:18px;
+      position:relative;
+      overflow:hidden;
+    }
+
+    .status-card::before{
+      content:"";
+      position:absolute;
+      inset:14px;
+      border-radius:50%;
+      background:conic-gradient(from 200deg, var(--aqua), var(--lime), var(--gold), var(--rose), var(--violet), var(--aqua));
+      opacity:.11;
+      filter:blur(10px);
+    }
+
+    .meter{
+      min-height:186px;
+      display:grid;
+      place-items:center;
+      position:relative;
+      isolation:isolate;
+    }
+
+    .meter::before{
+      content:"";
+      width:min(224px, 72vw);
+      aspect-ratio:1;
+      border-radius:50%;
+      background:
+        radial-gradient(circle at center, #05080d 0 60%, rgba(5,8,13,.84) 61% 66%, transparent 67%),
+        conic-gradient(from 220deg, var(--aqua), var(--lime), var(--gold), var(--rose), var(--violet), var(--aqua));
+      box-shadow:inset 0 0 0 1px rgba(255,255,255,.05), 0 0 42px rgba(49,214,199,.12);
+      opacity:.92;
+    }
+
+    .meter-value{
+      position:absolute;
+      text-align:center;
+      z-index:2;
+      min-width:min(188px, 58vw);
+      border:1px solid rgba(255,255,255,.14);
+      border-radius:var(--radius);
+      padding:14px 12px 12px;
+      background:rgba(3,6,10,.92);
+      box-shadow:0 18px 44px rgba(0,0,0,.44);
+    }
+
+    .metric-label{
+      color:var(--muted);
+      font-size:.88rem;
+      margin:0 0 8px;
+      text-transform:uppercase;
+      letter-spacing:.12em;
+      font-weight:850;
+    }
+
+    .permille-value{
+      margin:0;
+      font-size:clamp(3rem, 7vw, 5.5rem);
+      line-height:.9;
+      font-weight:950;
+      letter-spacing:0;
+      text-shadow:0 2px 18px rgba(0,0,0,.65);
+    }
+
+    .good{color:var(--lime)}
+    .warn{color:var(--gold)}
+    .bad{color:var(--rose)}
+
+    .legal-box{
+      position:relative;
+      z-index:2;
+      border:1px solid var(--line);
+      border-radius:var(--radius);
+      padding:14px;
+      background:rgba(7,9,13,.68);
+      line-height:1.5;
+      color:var(--soft);
+    }
+
+    .main-grid{
+      display:grid;
+      grid-template-columns:minmax(0,1.35fr) minmax(320px,.65fr);
+      gap:14px;
+      align-items:start;
+    }
+
+    .card{padding:20px}
+    .section-head{
+      display:flex;
+      align-items:flex-start;
+      justify-content:space-between;
+      gap:14px;
+      margin-bottom:18px;
+    }
+
+    h2{
+      margin-bottom:5px;
+      font-size:1.05rem;
+      letter-spacing:.02em;
+      text-transform:uppercase;
+    }
+
+    h3{font-size:1rem;margin-bottom:4px}
+    .hint{color:var(--muted);margin:0;line-height:1.5;font-size:.92rem}
+
+    .form-grid{
+      display:grid;
+      grid-template-columns:repeat(2,minmax(0,1fr));
+      gap:12px;
+      margin-bottom:12px;
+    }
+
+    .field{min-width:0}
+    label{
+      display:flex;
+      justify-content:space-between;
+      gap:8px;
+      color:var(--soft);
+      font-weight:800;
+      font-size:.88rem;
+      margin-bottom:7px;
+    }
+
+    .sub-label{color:var(--muted);font-weight:700}
+
+    .time-card{
+      border:1px solid var(--line);
+      border-radius:var(--radius);
+      padding:15px;
+      background:rgba(255,255,255,.04);
+      margin-bottom:12px;
+    }
+
+    .time-grid{
+      display:grid;
+      grid-template-columns:repeat(2,minmax(0,1fr));
+      gap:12px;
+      margin-top:12px;
+    }
+
+    .time-selects{
+      display:grid;
+      grid-template-columns:1fr auto 1fr;
+      gap:8px;
+      align-items:center;
+    }
+
+    .time-separator{
+      color:var(--muted);
+      font-weight:950;
+      font-size:1.2rem;
+    }
+
+    .time-note{margin-top:7px;color:var(--muted);font-size:.8rem}
+    .time-tools{display:flex;flex-wrap:wrap;gap:9px;margin-top:12px}
+
+    .check-pill{
+      display:inline-flex;
+      align-items:center;
+      gap:9px;
+      min-height:42px;
+      padding:9px 12px;
+      border:1px solid var(--line);
+      border-radius:999px;
+      background:rgba(255,255,255,.055);
+      color:var(--soft);
+      cursor:pointer;
+      user-select:none;
+    }
+
+    .check-pill input{width:auto;accent-color:var(--aqua)}
+
+    input,select{
+      width:100%;
+      min-height:45px;
+      border:1px solid var(--line);
+      border-radius:var(--radius);
+      color:var(--ink);
+      background:#0b121a;
+      padding:11px 12px;
+      outline:none;
+      transition:border-color .18s ease, box-shadow .18s ease, background .18s ease, transform .18s ease;
+    }
+
+    select{appearance:auto}
+    input:focus,select:focus{
+      border-color:rgba(49,214,199,.75);
+      box-shadow:0 0 0 4px rgba(49,214,199,.13);
+      background:#0d1721;
+    }
+    input:hover,select:hover{border-color:var(--line-2)}
+
+    .toolbar{
+      display:grid;
+      grid-template-columns:minmax(0,1fr) auto auto;
+      gap:9px;
+      align-items:end;
+      margin:0 0 14px;
+    }
+
+    .btn{
+      min-height:45px;
+      display:inline-flex;
+      align-items:center;
+      justify-content:center;
+      gap:8px;
+      border:0;
+      border-radius:var(--radius);
+      padding:11px 14px;
+      font-weight:900;
+      color:#061012;
+      background:linear-gradient(135deg,var(--aqua),var(--lime));
+      box-shadow:0 14px 32px rgba(49,214,199,.18);
+      transition:transform .18s ease, filter .18s ease, box-shadow .18s ease;
+      white-space:nowrap;
+    }
+
+    .btn:hover{transform:translateY(-2px);filter:saturate(1.12);box-shadow:0 20px 44px rgba(49,214,199,.24)}
+    .btn:active{transform:translateY(0)}
+
+    .btn.secondary{
+      color:var(--ink);
+      background:rgba(255,255,255,.07);
+      border:1px solid var(--line);
+      box-shadow:none;
+    }
+
+    .btn.danger{
+      width:45px;
+      min-height:45px;
+      color:#fff;
+      background:rgba(255,88,124,.13);
+      border:1px solid rgba(255,88,124,.36);
+      box-shadow:none;
+      padding:0;
+    }
+
+    .drink-list{display:grid;gap:10px}
+
+    .drink-row{
+      display:grid;
+      grid-template-columns:minmax(175px,1.35fr) minmax(102px,.65fr) minmax(102px,.65fr) auto;
+      gap:10px;
+      align-items:end;
+      padding:12px;
+      border:1px solid var(--line);
+      border-radius:var(--radius);
+      background:linear-gradient(180deg, rgba(255,255,255,.06), rgba(255,255,255,.028));
+    }
+
+    .actions{
+      display:flex;
+      flex-wrap:wrap;
+      gap:10px;
+      margin-top:14px;
+    }
+
+    .actions .btn{flex:1 1 190px}
+    .side-stack{
+      display:grid;
+      gap:14px;
+      position:sticky;
+      top:14px;
+    }
+
+    .mini-grid{
+      display:grid;
+      grid-template-columns:1fr 1fr;
+      gap:10px;
+    }
+
+    .mini{
+      border:1px solid var(--line);
+      border-radius:var(--radius);
+      padding:14px;
+      background:#0b121a;
+    }
+
+    .mini .label{color:var(--muted);font-size:.84rem;margin-bottom:6px}
+    .mini .value{font-size:1.55rem;font-weight:950;letter-spacing:0}
+
+    .summary{display:grid;gap:0;margin-top:14px}
+    .summary-line{
+      display:flex;
+      justify-content:space-between;
+      gap:12px;
+      padding:11px 0;
+      border-bottom:1px solid rgba(255,255,255,.08);
+      color:var(--soft);
+    }
+    .summary-line:last-child{border-bottom:0}
+    .summary-line strong{color:var(--ink);text-align:right}
+
+    .notice{
+      border:1px solid rgba(255,202,100,.28);
+      border-radius:var(--radius);
+      background:rgba(255,202,100,.09);
+      padding:16px;
+      color:#ffe3a6;
+      line-height:1.55;
+    }
+
+    .info-list{
+      display:grid;
+      gap:12px;
+      margin:0;
+      padding:0;
+      list-style:none;
+    }
+
+    .info-list li{
+      display:grid;
+      grid-template-columns:30px 1fr;
+      gap:10px;
+      color:var(--soft);
+      line-height:1.55;
+    }
+
+    .info-list span{
+      width:30px;
+      height:30px;
+      display:grid;
+      place-items:center;
+      border:1px solid var(--line);
+      border-radius:var(--radius);
+      background:rgba(255,255,255,.06);
+    }
+
+    .error{
+      display:none;
+      border:1px solid rgba(255,88,124,.36);
+      background:rgba(255,88,124,.11);
+      color:#ffd3dc;
+      border-radius:var(--radius);
+      padding:12px 13px;
+      margin:0 0 14px;
+      line-height:1.5;
+    }
+    .error.show{display:block}
+
+    @media (max-width:980px){
+      .hero,.main-grid{grid-template-columns:1fr}
+      .hero-copy{min-height:auto}
+      .side-stack{position:static}
+    }
+
+    @media (max-width:720px){
+      .shell{width:min(100% - 22px, 1220px);padding-top:14px}
+      .topbar{align-items:flex-start}
+      .topbar .pill{display:none}
+      .hero-copy,.card,.status-card{padding:16px}
+      .form-grid,.toolbar,.drink-row,.mini-grid,.time-grid{grid-template-columns:1fr}
+      .toolbar{align-items:stretch}
+      .btn{width:100%;white-space:normal}
+      .btn.danger{width:100%}
+      .meter{min-height:172px}
+    }
+  </style>
+</head>
+<body>
+  <main class="shell">
+    <nav class="topbar" aria-label="Hlavná navigácia">
+      <div class="brand">
+        <div class="logo" aria-hidden="true">‰</div>
+        <div>
+          <p class="eyebrow">BAC kalkulačka</p>
+          <strong>Alkohol v krvi</strong>
+        </div>
+      </div>
+      <span class="pill warning-pill">! Iba orientačný výpočet</span>
+    </nav>
+
+    <section class="hero">
+      <div class="hero-copy panel">
+        <div>
+          <p class="eyebrow">Widmarkov odhad</p>
+          <h1>Promile bez chaosu.</h1>
+          <p class="hero-text">Zadaj hmotnosť, pohlavie, prvý drink, čas výpočtu a nápoje. Kalkulačka odhadne promile, BAC v percentách aj približný čas do 0.00‰.</p>
+        </div>
+      </div>
+
+      <aside class="status-card panel" aria-live="polite">
+        <p class="metric-label">Odhadované promile</p>
+        <div class="meter">
+          <div class="meter-value">
+            <p id="permilleBig" class="permille-value good">0.00‰</p>
+          </div>
+        </div>
+        <div id="legal" class="legal-box"><strong>0.00‰</strong> - nulová tolerancia je splnená. Stále platí: nepite a nešoférujte.</div>
+      </aside>
+    </section>
+
+    <section class="main-grid">
+      <div class="card panel">
+        <div class="section-head">
+          <div>
+            <h2>Vstupy</h2>
+            <p class="hint">Vyplň údaje a pridaj jeden alebo viac nápojov.</p>
+          </div>
+        </div>
+
+        <p id="error" class="error"></p>
+
+        <div class="form-grid">
+          <div class="field">
+            <label for="gender">Pohlavie <span class="sub-label">r faktor</span></label>
+            <select id="gender">
+              <option value="male">Muž</option>
+              <option value="female">Žena</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="weight">Hmotnosť <span class="sub-label">kg</span></label>
+            <input id="weight" type="number" min="30" max="250" step="1" value="80" inputmode="decimal" />
+          </div>
+        </div>
+
+        <div class="time-card">
+          <h3>Čas výpočtu</h3>
+          <p class="hint">Druhý čas je moment, ku ktorému chceš BAC vypočítať. Pre aktuálny odhad ho nechaj nastavený na teraz.</p>
+          <div class="time-grid">
+            <div class="field">
+              <label>Prvý drink <span class="sub-label">24 h</span></label>
+              <div class="time-selects" aria-label="Začiatok pitia v 24-hodinovom formáte">
+                <select id="startHour" aria-label="Hodina začiatku"></select>
+                <span class="time-separator">:</span>
+                <select id="startMinute" aria-label="Minúta začiatku"></select>
+              </div>
+              <div class="time-note">Hodina : minúta</div>
+            </div>
+            <div class="field">
+              <label>Počítaj k času <span class="sub-label">24 h</span></label>
+              <div class="time-selects" aria-label="Čas výpočtu v 24-hodinovom formáte">
+                <select id="endHour" aria-label="Hodina výpočtu"></select>
+                <span class="time-separator">:</span>
+                <select id="endMinute" aria-label="Minúta výpočtu"></select>
+              </div>
+              <div class="time-note">Hodina : minúta</div>
+            </div>
+          </div>
+          <div class="time-tools">
+            <button id="setNow" class="btn secondary" type="button">Počítať teraz</button>
+            <label class="check-pill" for="overnight">
+              <input id="overnight" type="checkbox" />
+              Výpočet je po polnoci
+            </label>
+          </div>
+        </div>
+
+        <div class="toolbar">
+          <div class="field">
+            <label for="preset">Predvolený nápoj</label>
+            <select id="preset">
+              <option value="beer">Pivo 0.5 l · 5%</option>
+              <option value="wine">Víno 0.15 l · 12%</option>
+              <option value="sparkling">Šampus 0.15 l · 12%</option>
+              <option value="vodka">Vodka 0.04 l · 40%</option>
+              <option value="rum">Rum 0.04 l · 40%</option>
+              <option value="borovicka">Borovička 0.04 l · 40%</option>
+            </select>
+          </div>
+          <button id="addPreset" class="btn" type="button">+ Pridať</button>
+          <button id="addCustom" class="btn secondary" type="button">Vlastný nápoj</button>
+        </div>
+
+        <div id="drinks" class="drink-list" aria-label="Zoznam nápojov"></div>
+
+        <div class="actions">
+          <button id="calc" class="btn" type="button">Vypočítať BAC</button>
+          <button id="reset" class="btn secondary" type="button">Resetovať</button>
+        </div>
+      </div>
+
+      <aside class="side-stack">
+        <section class="card panel">
+          <h2>Výstup</h2>
+          <p class="hint">Výpočet sa aktualizuje po zmene vstupov.</p>
+
+          <div class="mini-grid" style="margin-top:14px">
+            <div class="mini">
+              <div class="label">% BAC</div>
+              <div id="percent" class="value good">0.000</div>
+            </div>
+            <div class="mini">
+              <div class="label">Čas do 0.00‰</div>
+              <div id="sober" class="value good">0 h 0 min</div>
+            </div>
+          </div>
+
+          <div class="summary">
+            <div class="summary-line"><span>Čistý alkohol</span><strong id="grams">0 g</strong></div>
+            <div class="summary-line"><span>Čas od prvého drinku</span><strong id="duration">0 h</strong></div>
+            <div class="summary-line"><span>Počet nápojov</span><strong id="drinkCount">0</strong></div>
+          </div>
+        </section>
+
+        <section class="notice">
+          <strong>Dôležité:</strong> Výsledok je len matematický odhad. Jedlo, lieky, metabolizmus, únava a zdravotný stav môžu reálnu hladinu výrazne zmeniť.
+        </section>
+
+        <section class="card panel">
+          <h2>Tipy</h2>
+          <ul class="info-list">
+            <li><span>SR</span><div>Na Slovensku platí pre vodičov nulová tolerancia alkoholu.</div></li>
+            <li><span>Et</span><div>Vzorec používa hustotu etanolu približne 0.789 g/ml.</div></li>
+            <li><span>0</span><div>Čas do nuly sa počíta od zvoleného času výpočtu a predpokladá žiadny ďalší alkohol.</div></li>
+          </ul>
+        </section>
+      </aside>
+    </section>
+  </main>
+
+  <script>
+    const drinksEl = document.getElementById('drinks');
+    const addPresetBtn = document.getElementById('addPreset');
+    const addCustomBtn = document.getElementById('addCustom');
+    const resetBtn = document.getElementById('reset');
+    const calcBtn = document.getElementById('calc');
+    const genderEl = document.getElementById('gender');
+    const weightEl = document.getElementById('weight');
+    const startHourEl = document.getElementById('startHour');
+    const startMinuteEl = document.getElementById('startMinute');
+    const endHourEl = document.getElementById('endHour');
+    const endMinuteEl = document.getElementById('endMinute');
+    const overnightEl = document.getElementById('overnight');
+    const setNowBtn = document.getElementById('setNow');
+    const presetEl = document.getElementById('preset');
+    const errorEl = document.getElementById('error');
+    const permilleBigEl = document.getElementById('permilleBig');
+    const percentEl = document.getElementById('percent');
+    const soberEl = document.getElementById('sober');
+    const legalEl = document.getElementById('legal');
+    const gramsEl = document.getElementById('grams');
+    const durationEl = document.getElementById('duration');
+    const drinkCountEl = document.getElementById('drinkCount');
+
+    const ETHANOL_DENSITY_G_PER_ML = 0.789;
+    const WIDMARK_R = {
+      male: 0.68,
+      female: 0.55
+    };
+    const BAC_ELIMINATION_PERCENT_PER_HOUR = 0.015;
+
+    const PRESETS = {
+      beer:{name:'Pivo 0.5 l', ml:500, abv:5},
+      wine:{name:'Víno 0.15 l', ml:150, abv:12},
+      sparkling:{name:'Šampus 0.15 l', ml:150, abv:12},
+      vodka:{name:'Vodka', ml:40, abv:40},
+      rum:{name:'Rum', ml:40, abv:40},
+      borovicka:{name:'Borovička', ml:40, abv:40}
+    };
+
+    function twoDigits(number){
+      return number < 10 ? '0' + number : '' + number;
+    }
+
+    function fillSelect(selectEl, maxValue, step){
+      let html = '';
+      for(let value = 0; value <= maxValue; value = value + step){
+        const text = twoDigits(value);
+        html = html + '<option value="' + text + '">' + text + '</option>';
+      }
+      selectEl.innerHTML = html;
+    }
+
+    function setupTimeSelects(){
+      fillSelect(startHourEl, 23, 1);
+      fillSelect(endHourEl, 23, 1);
+      fillSelect(startMinuteEl, 59, 1);
+      fillSelect(endMinuteEl, 59, 1);
+    }
+
+    function setTime(hourEl, minuteEl, hour, minute){
+      hourEl.value = twoDigits((hour + 24) % 24);
+      minuteEl.value = twoDigits(Math.max(0, Math.min(59, minute)));
+    }
+
+    function setDefaultTimes(){
+      const now = new Date();
+      const start = new Date(now.getTime() - 3 * 60 * 60 * 1000);
+      setTime(startHourEl, startMinuteEl, start.getHours(), start.getMinutes());
+      setTime(endHourEl, endMinuteEl, now.getHours(), now.getMinutes());
+      overnightEl.checked = start.toDateString() !== now.toDateString();
+    }
+
+    function setEndToNow(){
+      const now = new Date();
+      setTime(endHourEl, endMinuteEl, now.getHours(), now.getMinutes());
+      const startMinutes = selectedMinutes(startHourEl, startMinuteEl);
+      const endMinutes = selectedMinutes(endHourEl, endMinuteEl);
+      if(startMinutes !== null && endMinutes !== null){
+        overnightEl.checked = endMinutes < startMinutes;
+      }
+      compute(false);
+    }
+
+    function selectedMinutes(hourEl, minuteEl){
+      const hours = Number(hourEl.value);
+      const minutes = Number(minuteEl.value);
+      if(Number.isNaN(hours) || Number.isNaN(minutes)){
+        return null;
+      }
+      return hours * 60 + minutes;
+    }
+
+    function escapeHtml(value){
+      return String(value)
+        .replaceAll('&','&amp;')
+        .replaceAll('<','&lt;')
+        .replaceAll('>','&gt;')
+        .replaceAll('"','&quot;')
+        .replaceAll("'",'&#039;');
+    }
+
+    function makeDrinkRow(name, ml, abv){
+      const row = document.createElement('div');
+      row.className = 'drink-row';
+      row.innerHTML = `
+        <div class="field">
+          <label>Názov <span class="sub-label">typ</span></label>
+          <input class="drink-name" type="text" value="${escapeHtml(name)}" placeholder="Napr. pivo" />
+        </div>
+        <div class="field">
+          <label>Objem <span class="sub-label">ml</span></label>
+          <input class="drink-ml" type="number" min="0" max="5000" step="10" value="${ml}" inputmode="decimal" />
+        </div>
+        <div class="field">
+          <label>Alkohol <span class="sub-label">%</span></label>
+          <input class="drink-abv" type="number" min="0" max="100" step="0.1" value="${abv}" inputmode="decimal" />
+        </div>
+        <button class="btn danger remove" type="button" aria-label="Odstrániť nápoj">x</button>
+      `;
+      row.querySelector('.remove').addEventListener('click', function(){
+        row.remove();
+        compute(false);
+      });
+      row.querySelector('.drink-ml').addEventListener('input', function(){ compute(false); });
+      row.querySelector('.drink-abv').addEventListener('input', function(){ compute(false); });
+      return row;
+    }
+
+    function addDrink(name, ml, abv){
+      drinksEl.insertAdjacentElement('beforeend', makeDrinkRow(name, ml, abv));
+      compute(false);
+    }
+
+    function ensureOneDrink(){
+      if(drinksEl.children.length === 0){
+        addDrink('Pivo 0.5 l', 500, 5);
+      }
+    }
+
+    function durationHours(){
+      const startMinutes = selectedMinutes(startHourEl, startMinuteEl);
+      let endMinutes = selectedMinutes(endHourEl, endMinuteEl);
+      if(startMinutes === null || endMinutes === null){
+        return 0;
+      }
+      if(overnightEl.checked || endMinutes < startMinutes){
+        endMinutes = endMinutes + 24 * 60;
+      }
+      return Math.max(0, (endMinutes - startMinutes) / 60);
+    }
+
+    function gramsOfAlcohol(ml, abv){
+      return ml * (abv / 100) * ETHANOL_DENSITY_G_PER_ML;
+    }
+
+    function drinkRows(){
+      return Array.from(drinksEl.querySelectorAll('.drink-row'));
+    }
+
+    function validate(){
+      const weight = Number(weightEl.value);
+      if(!weight || weight < 30 || weight > 250){
+        return 'Zadaj reálnu hmotnosť medzi 30 a 250 kg.';
+      }
+      if(selectedMinutes(startHourEl, startMinuteEl) === null || selectedMinutes(endHourEl, endMinuteEl) === null){
+        return 'Vyber začiatok aj koniec pitia.';
+      }
+      if(drinksEl.children.length === 0){
+        return 'Pridaj aspoň jeden nápoj.';
+      }
+      const rows = drinkRows();
+      for(let i = 0; i < rows.length; i = i + 1){
+        const ml = Number(rows[i].querySelector('.drink-ml').value);
+        const abv = Number(rows[i].querySelector('.drink-abv').value);
+        if(ml < 0 || abv < 0 || abv > 100){
+          return 'Skontroluj objem a percentá alkoholu pri nápojoch.';
+        }
+      }
+      return '';
+    }
+
+    function showError(message){
+      errorEl.textContent = message;
+      errorEl.className = message ? 'error show' : 'error';
+    }
+
+    function classForPermille(permille){
+      if(permille === 0){
+        return 'good';
+      }
+      if(permille < 0.5){
+        return 'warn';
+      }
+      return 'bad';
+    }
+
+    function formatHours(hours){
+      if(!Number.isFinite(hours) || hours <= 0){
+        return '0 h 0 min';
+      }
+      const totalMinutes = Math.max(0, Math.ceil(hours * 60));
+      const wholeHours = Math.floor(totalMinutes / 60);
+      const minutes = totalMinutes % 60;
+      return wholeHours + ' h ' + minutes + ' min';
+    }
+
+    function compute(showValidation){
+      const error = validate();
+      if(error && showValidation){
+        showError(error);
+        return;
+      }
+      showError('');
+
+      const rows = drinkRows();
+      let alcoholGrams = 0;
+      let activeDrinks = 0;
+      for(let i = 0; i < rows.length; i = i + 1){
+        const ml = Number(rows[i].querySelector('.drink-ml').value) || 0;
+        const abv = Number(rows[i].querySelector('.drink-abv').value) || 0;
+        alcoholGrams = alcoholGrams + gramsOfAlcohol(ml, abv);
+        if(ml > 0 && abv > 0){
+          activeDrinks = activeDrinks + 1;
+        }
+      }
+
+      const r = WIDMARK_R[genderEl.value] || WIDMARK_R.male;
+      const beta = BAC_ELIMINATION_PERCENT_PER_HOUR;
+      const weightGrams = Math.max(30, Number(weightEl.value) || 80) * 1000;
+      const hours = durationHours();
+      let bacPercent = (alcoholGrams / (r * weightGrams)) * 100 - beta * hours;
+      bacPercent = Math.max(0, bacPercent);
+      let permille = bacPercent * 10;
+      if(permille < 0.005){
+        permille = 0;
+        bacPercent = 0;
+      }
+      const soberHours = bacPercent / beta;
+      updateResults(permille, bacPercent, soberHours, alcoholGrams, hours, activeDrinks);
+    }
+
+    function updateResults(permille, percent, soberHours, alcoholGrams, hours, activeDrinks){
+      const status = classForPermille(permille);
+      permilleBigEl.className = 'permille-value ' + status;
+      percentEl.className = 'value ' + status;
+      soberEl.className = 'value ' + status;
+
+      permilleBigEl.textContent = permille.toFixed(2) + '‰';
+      percentEl.textContent = percent.toFixed(3);
+      soberEl.textContent = formatHours(soberHours);
+      gramsEl.textContent = alcoholGrams.toFixed(1) + ' g';
+      durationEl.textContent = hours.toFixed(1) + ' h';
+      drinkCountEl.textContent = String(activeDrinks);
+
+      if(permille > 0){
+        legalEl.innerHTML = '<strong>Nie je legálne šoférovať na Slovensku.</strong> Platí nulová tolerancia 0.00‰.';
+      } else {
+        legalEl.innerHTML = '<strong>0.00‰</strong> - nulová tolerancia je splnená. Stále platí: nepite a nešoférujte.';
+      }
+    }
+
+    addPresetBtn.addEventListener('click', function(){
+      const preset = PRESETS[presetEl.value];
+      if(preset){
+        addDrink(preset.name, preset.ml, preset.abv);
+      }
+    });
+
+    addCustomBtn.addEventListener('click', function(){
+      addDrink('', 150, 12);
+    });
+
+    resetBtn.addEventListener('click', function(){
+      drinksEl.innerHTML = '';
+      genderEl.value = 'male';
+      weightEl.value = 80;
+      setDefaultTimes();
+      ensureOneDrink();
+      updateResults(0, 0, 0, 0, 0, 0);
+      showError('');
+    });
+
+    calcBtn.addEventListener('click', function(){
+      compute(true);
+    });
+
+    genderEl.addEventListener('change', function(){ compute(false); });
+    weightEl.addEventListener('input', function(){ compute(false); });
+    startHourEl.addEventListener('change', function(){ compute(false); });
+    startMinuteEl.addEventListener('change', function(){ compute(false); });
+    endHourEl.addEventListener('change', function(){ compute(false); });
+    endMinuteEl.addEventListener('change', function(){ compute(false); });
+    overnightEl.addEventListener('change', function(){ compute(false); });
+    setNowBtn.addEventListener('click', setEndToNow);
+
+    setupTimeSelects();
+    setDefaultTimes();
+    ensureOneDrink();
+    updateResults(0, 0, 0, 0, 0, 0);
+  </script>
+</body>
+</html>
